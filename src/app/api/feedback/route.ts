@@ -15,6 +15,13 @@ function isValidEmail(value: string) {
   return EMAIL_PATTERN.test(value);
 }
 
+function isValidTelegram(value: string) {
+  return (
+    /^@?[a-zA-Z][a-zA-Z0-9_]{4,31}$/.test(value) ||
+    /^https?:\/\/(?:www\.)?t\.me\/[a-zA-Z][a-zA-Z0-9_]{4,31}\/?$/.test(value)
+  );
+}
+
 function pruneExpiredRequests(now: number) {
   for (const [ip, timestamps] of requests) {
     const recentRequests = timestamps.filter(
@@ -95,16 +102,17 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ error: "Invalid request" }, { status: 400 });
   }
 
-  const { name, email, message, website } = payload as Record<string, unknown>;
+  const { name, contact, message, website } = payload as Record<string, unknown>;
   if (website) return NextResponse.json({ ok: true });
 
   if (
     typeof name !== "string" ||
-    typeof email !== "string" ||
+    typeof contact !== "string" ||
     typeof message !== "string" ||
     name.trim().length < 2 ||
     name.trim().length > 80 ||
-    !isValidEmail(email.trim()) ||
+    contact.trim().length > 254 ||
+    (!isValidEmail(contact.trim()) && !isValidTelegram(contact.trim())) ||
     message.trim().length < 10 ||
     message.trim().length > 2000
   ) {
@@ -115,7 +123,7 @@ export async function POST(request: NextRequest) {
     "New portfolio feedback",
     "",
     `Name: ${name.trim()}`,
-    `Email: ${email.trim()}`,
+    `Contact: ${contact.trim()}`,
     "",
     message.trim(),
   ].join("\n");
