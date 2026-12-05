@@ -24,7 +24,8 @@ import { Locale } from "@/i18n-config";
 import { Navbar } from "@/components/navbar";
 import { TrackedLink } from "@/components/tracked-link";
 import { getContactTrackEvent, getProjectKey, isExternalHref } from "@/lib/tracking-taxonomy";
-import { FeedbackForm } from "@/components/feedback-form";
+import { FeedbackFloatingButton } from "@/components/feedback-floating-button";
+import { FloatingAction } from "@/components/floating-action";
 
 const skillIcons = [Layers, Sparkles, Wrench, Code2] as const;
 const externalRel = "noreferrer";
@@ -35,6 +36,7 @@ export default async function HomePage(props: {
   const { lang } = (await props.params) as { lang: Locale };
   const dict = await getDictionary(lang);
   const calendlyUrl = process.env.NEXT_PUBLIC_CALENDLY_URL?.trim();
+  const meetingLabel = lang === "ru" ? "Назначить встречу" : "Schedule a meeting";
 
   return (
     <>
@@ -307,21 +309,6 @@ export default async function HomePage(props: {
                 {dict.contact.subtitle}
               </p>
               <div className="mt-8 flex flex-wrap items-center justify-center gap-3">
-                {calendlyUrl && (
-                  <TrackedLink
-                    href={calendlyUrl}
-                    target="_blank"
-                    rel={externalRel}
-                    trackEvent="calendly_click"
-                    trackLabel="calendly"
-                    trackPlacement="contact_section"
-                    trackProject="portfolio"
-                    className="inline-flex items-center gap-2 rounded-md bg-violet-500 px-4 py-2 text-sm font-medium text-white transition-all duration-200 hover:-translate-y-0.5 hover:bg-violet-400 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-300 focus-visible:ring-offset-2 focus-visible:ring-offset-zinc-950"
-                  >
-                    <CalendarDays className="size-4" aria-hidden />
-                    {dict.contact.bookCall}
-                  </TrackedLink>
-                )}
                 {contacts.map((contact) => (
                   <TrackedLink
                     key={contact.label}
@@ -340,13 +327,36 @@ export default async function HomePage(props: {
                   </TrackedLink>
                 ))}
               </div>
-              <FeedbackForm copy={dict.contact.form} />
             </div>
           </Container>
         </AnimatedSection>
       </main>
 
-      <footer className="border-t border-zinc-900 py-8">
+      {calendlyUrl && (
+        <FloatingAction baseBottom={20}>
+          <TrackedLink
+            href={calendlyUrl}
+            target="_blank"
+            rel={externalRel}
+            aria-label={meetingLabel}
+            title={meetingLabel}
+            trackEvent="calendly_click"
+            trackLabel="calendly"
+            trackPlacement="floating_button"
+            trackProject="portfolio"
+            notifyMeetingClick
+            className="inline-flex size-12 cursor-pointer items-center justify-center rounded-full bg-violet-500 text-white shadow-lg shadow-violet-950/40 transition-all duration-200 hover:-translate-y-1 hover:bg-violet-400 hover:shadow-violet-500/30 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-300 focus-visible:ring-offset-2 focus-visible:ring-offset-zinc-950"
+          >
+            <CalendarDays className="size-5" aria-hidden />
+          </TrackedLink>
+          <span className="pointer-events-none absolute right-[calc(100%+0.75rem)] top-1/2 z-10 -translate-y-1/2 whitespace-nowrap rounded-md bg-zinc-900 px-3 py-2 text-xs font-medium text-zinc-100 opacity-0 shadow-lg ring-1 ring-zinc-700 transition-opacity duration-200 group-hover:opacity-100 group-focus-within:opacity-100">
+            {meetingLabel}
+          </span>
+        </FloatingAction>
+      )}
+      <FeedbackFloatingButton copy={dict.contact.form} lang={lang} />
+
+      <footer id="site-footer" className="border-t border-zinc-900 py-8">
         <Container className="flex flex-wrap items-center justify-between gap-3 text-sm text-zinc-500">
           <p>© {new Date().getFullYear()} {dict.hero.headline}</p>
           <p className="inline-flex items-center gap-2">

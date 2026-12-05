@@ -3,7 +3,7 @@
 import { FormEvent, useState } from "react";
 import { LoaderCircle, Send } from "lucide-react";
 
-type FeedbackCopy = {
+export type FeedbackCopy = {
   title: string;
   description: string;
   nameLabel: string;
@@ -47,7 +47,7 @@ export function FeedbackForm({ copy }: { copy: FeedbackCopy }) {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           name: formData.get("name"),
-          email: formData.get("email"),
+          contact: formData.get("contact"),
           message: formData.get("message"),
           website: formData.get("website"),
         }),
@@ -88,8 +88,8 @@ export function FeedbackForm({ copy }: { copy: FeedbackCopy }) {
           {copy.emailLabel}
           <input
             required
-            name="email"
-            type="email"
+            name="contact"
+            type="text"
             maxLength={254}
             autoComplete="email"
             placeholder={copy.emailPlaceholder}
@@ -120,7 +120,7 @@ export function FeedbackForm({ copy }: { copy: FeedbackCopy }) {
         <button
           type="submit"
           disabled={isSending}
-          className="inline-flex items-center gap-2 rounded-md bg-violet-500 px-5 py-3 text-sm font-medium text-white transition-all hover:bg-violet-400 disabled:cursor-not-allowed disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-400 focus-visible:ring-offset-2 focus-visible:ring-offset-zinc-950"
+          className="inline-flex cursor-pointer items-center gap-2 rounded-md bg-violet-500 px-5 py-3 text-sm font-medium text-white transition-all hover:bg-violet-400 disabled:cursor-not-allowed disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-400 focus-visible:ring-offset-2 focus-visible:ring-offset-zinc-950"
         >
           {isSending ? <LoaderCircle className="size-4 animate-spin" /> : <Send className="size-4" />}
           {isSending ? copy.sending : copy.submit}

@@ -10,6 +10,7 @@ type TrackedLinkProps = ComponentProps<typeof Link> & {
   trackProject?: string;
   trackLabel?: string;
   trackPlacement?: string;
+  notifyMeetingClick?: boolean;
 };
 
 function hrefToString(href: ComponentProps<typeof Link>["href"]) {
@@ -21,6 +22,7 @@ export function TrackedLink({
   trackProject,
   trackLabel,
   trackPlacement,
+  notifyMeetingClick,
   onClick,
   href,
   ...props
@@ -49,6 +51,15 @@ export function TrackedLink({
           }
         } catch {
           // swallow
+        }
+
+        if (notifyMeetingClick) {
+          void fetch("/api/meeting-click", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ language: location.pathname.split("/")[1], path: location.pathname }),
+            keepalive: true,
+          }).catch(() => undefined);
         }
 
         onClick?.(e);
